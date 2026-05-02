@@ -14,8 +14,6 @@ public class Arrays {
         int row = A[0].length;
         int col = A.length;
 
-        int B[][] = new int[row][col];
-
     }
     public static int[][] nthAdjacencyMatrix(int[][] matrixA, int n)
     {
@@ -33,9 +31,10 @@ public class Arrays {
         {
             matrixA = multiplyMatrix(matrixA, matrixB);
         }
-
         return  matrixA;
     }
+    //Now that I have finished, I just realized I had access to a method to create a zero matrix to check against which
+    //I could have used here, but I don't feel like redoing all this
     public static int longestPath(int[][] matrixA)
     {
         // Work goes here
@@ -52,7 +51,8 @@ public class Arrays {
         //getting a copy of the input matrix since matrixA will be changing with each iteration
         int[][] matrixB = matrixA;
         boolean not_all_zero = true;
-        while(not_all_zero)
+        boolean has_unlimited_path = false;
+        while(not_all_zero && !has_unlimited_path)
         {
             n++;
             not_all_zero = false;
@@ -62,15 +62,23 @@ public class Arrays {
                 //but I prefer the practice for working with nonsquare 2d arrays
                 for (int column = matrixA[0].length - 1; column >= 0; column--)
                 {
-                    //exits the matrix scanning if a nonzero entry is detected, skipping to the next multiplication to run
+                    //scans for if a nonzero entry is detected
                     //again for the next n degree
                     if (matrixA[row][column] != 0)
                     {
                         not_all_zero = true;
-                        break;
+                        //exits the matrix scanning for if a nonzero entry is detected on the diagonal, which is indicative
+                        //of a limitless length path being possible
+                        if (row == column)
+                        {
+                            System.out.println("This graph for this adjacency matrix has a limitless length path");
+                            has_unlimited_path = true;
+                            n++;
+                            break;
+                        }
                     }
                 }
-                if(not_all_zero)
+                if(has_unlimited_path)
                 {
                     break;
                 }
@@ -78,7 +86,7 @@ public class Arrays {
             matrixA = multiplyMatrix(matrixA, matrixB);
         }
 
-        //replaced 0 with n-1 so the test method MaxTest() Tests can take in n, which it needs to function properly
+        //replaced 0 with n-1 so the test method MaxTest() Tests can take in n-1, which it will compare to the expected value
         return n-1;
     }
 
